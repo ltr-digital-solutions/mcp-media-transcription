@@ -1,0 +1,112 @@
+{
+  "manifest_version": "0.4",
+  "name": "mcp-media-transcription",
+  "display_name": "Media Transcription",
+  "version": "0.1.0",
+  "description": "Complete, local transcriptions of YouTube videos, playlists, podcasts and local media with timestamps, speaker diarization, search, translation and exports.",
+  "long_description": "Transcribes complete videos, playlists, channels, podcast feeds and local audio or video files on your computer. Uses published captions when they exist and local Whisper models when they don't. Adds timestamps, optional speaker labels, full-text search, local translation and exports to Markdown, TXT, JSON, SRT and VTT. No accounts, API keys or paid services.",
+  "author": {
+    "name": "LTR Digital Solutions",
+    "url": "https://github.com/ltr-digital-solutions"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ltr-digital-solutions/mcp-media-transcription.git"
+  },
+  "homepage": "https://github.com/ltr-digital-solutions/mcp-media-transcription",
+  "documentation": "https://github.com/ltr-digital-solutions/mcp-media-transcription#readme",
+  "support": "https://github.com/ltr-digital-solutions/mcp-media-transcription/issues",
+  "server": {
+    "type": "uv",
+    "entry_point": "src/mcp_media_transcription/__main__.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "${__dirname}",
+        "--frozen",
+        "--no-dev",
+        "--quiet",
+        "mcp-media-transcription"
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "get_media_info",
+      "description": "Metadata, caption tracks and collection entries for a URL or local file"
+    },
+    {
+      "name": "transcribe",
+      "description": "Transcribe one video, audio file, URL or local file"
+    },
+    {
+      "name": "transcribe_collection",
+      "description": "Transcribe a playlist, channel or podcast feed"
+    },
+    {
+      "name": "get_job_status",
+      "description": "Progress and result of a job"
+    },
+    {
+      "name": "list_jobs",
+      "description": "List jobs"
+    },
+    {
+      "name": "cancel_job",
+      "description": "Cancel a job"
+    },
+    {
+      "name": "resume_job",
+      "description": "Resume an interrupted, failed or cancelled job"
+    },
+    {
+      "name": "list_transcripts",
+      "description": "List stored transcripts"
+    },
+    {
+      "name": "read_transcript",
+      "description": "Read a transcript page by page"
+    },
+    {
+      "name": "search_transcripts",
+      "description": "Full-text search with timestamps"
+    },
+    {
+      "name": "translate_transcript",
+      "description": "Translate a transcript locally"
+    },
+    {
+      "name": "export_transcript",
+      "description": "Export to Markdown, TXT, JSON, SRT or VTT"
+    },
+    {
+      "name": "delete_transcript",
+      "description": "Delete a stored transcript"
+    },
+    {
+      "name": "get_system_info",
+      "description": "Hardware, engines, models and storage"
+    }
+  ],
+  "keywords": [
+    "transcription",
+    "youtube",
+    "podcast",
+    "whisper",
+    "subtitles",
+    "diarization"
+  ],
+  "license": "MIT",
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "python": ">=3.11 <3.14"
+    }
+  }
+}

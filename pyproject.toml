@@ -1,0 +1,100 @@
+[project]
+name = "mcp-media-transcription"
+version = "0.1.0"
+description = "Local-first MCP server for complete transcriptions of YouTube videos, playlists, podcasts and local media, with diarization, timestamps, translation and exports."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "LTR Digital Solutions" }]
+requires-python = ">=3.11,<3.14"
+keywords = ["mcp", "transcription", "whisper", "youtube", "podcast", "diarization", "subtitles"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+# Base dependencies are deliberately light: MCP clients kill stdio servers
+# that do not start within ~30 s, so the first `uv run` must stay fast.
+# The heavy ML stack lives in the `engine` extra and is installed on demand
+# by components.ensure_engine() from engine-requirements.txt.
+dependencies = [
+    "mcp>=2.3.0,<3",
+    "pydantic>=2.12,<3",
+    "platformdirs>=4.3",
+    "httpx>=0.28",
+    "yt-dlp[default,deno]>=2026.11.23",
+    "youtube-transcript-api>=1.2.5,<2",
+    "feedparser>=6.0.11,<7",
+    "psutil>=6",
+]
+
+[project.optional-dependencies]
+engine = [
+    "av>=14,<19",
+    "numpy>=1.26",
+    "faster-whisper>=1.2.1,<2",
+    "ctranslate2>=4.6,<5",
+    "huggingface-hub>=0.30",
+    "sentencepiece>=0.2.0",
+    "sherpa-onnx>=1.12,<3",
+    "mlx-whisper>=0.4.3; sys_platform == 'darwin' and platform_machine == 'arm64'",
+]
+
+[project.urls]
+Homepage = "https://github.com/ltr-digital-solutions/mcp-media-transcription"
+Repository = "https://github.com/ltr-digital-solutions/mcp-media-transcription"
+Issues = "https://github.com/ltr-digital-solutions/mcp-media-transcription/issues"
+Changelog = "https://github.com/ltr-digital-solutions/mcp-media-transcription/blob/main/CHANGELOG.md"
+
+[project.scripts]
+mcp-media-transcription = "mcp_media_transcription.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-timeout>=2.3",
+    "ruff>=0.8",
+    "mypy>=1.13",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mcp_media_transcription"]
+
+[tool.uv]
+exclude-newer = "2026-12-02T00:00:00Z"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = ["S101", "S603", "S607", "RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "B011"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_ignores = true
+ignore_missing_imports = true
+files = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+timeout = 600
+markers = [
+    "network: requires internet access",
+    "slow: downloads models or runs real transcription",
+]
+addopts = "-m 'not network and not slow'"

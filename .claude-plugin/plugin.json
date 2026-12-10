@@ -1,0 +1,38 @@
+{
+  "name": "media-transcription",
+  "displayName": "Media Transcription",
+  "version": "0.1.0",
+  "description": "Complete, local transcriptions of YouTube videos, playlists, podcasts and local media with timestamps, speaker diarization, search, translation and SRT/VTT/Markdown exports.",
+  "author": {
+    "name": "LTR Digital Solutions",
+    "url": "https://github.com/ltr-digital-solutions"
+  },
+  "homepage": "https://github.com/ltr-digital-solutions/mcp-media-transcription",
+  "repository": "https://github.com/ltr-digital-solutions/mcp-media-transcription",
+  "license": "MIT",
+  "keywords": [
+    "transcription",
+    "youtube",
+    "podcast",
+    "whisper",
+    "subtitles",
+    "diarization"
+  ],
+  "mcpServers": {
+    "media-transcription": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "${CLAUDE_PLUGIN_ROOT}",
+        "--frozen",
+        "--no-dev",
+        "--quiet",
+        "mcp-media-transcription"
+      ],
+      "env": {
+        "UV_PROJECT_ENVIRONMENT": "${CLAUDE_PLUGIN_DATA}/venv"
+      }
+    }
+  }
+}

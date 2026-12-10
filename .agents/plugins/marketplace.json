@@ -1,0 +1,20 @@
+{
+  "name": "ltr-digital-solutions",
+  "interface": {
+    "displayName": "LTR Digital Solutions"
+  },
+  "plugins": [
+    {
+      "name": "media-transcription",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

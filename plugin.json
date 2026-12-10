@@ -1,0 +1,33 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "media-transcription",
+  "version": "0.1.0",
+  "description": "Complete, local transcriptions of YouTube videos, playlists, podcasts and local media with timestamps, speaker diarization, search, translation and SRT/VTT/Markdown exports.",
+  "author": {
+    "name": "LTR Digital Solutions",
+    "url": "https://github.com/ltr-digital-solutions"
+  },
+  "homepage": "https://github.com/ltr-digital-solutions/mcp-media-transcription",
+  "repository": "https://github.com/ltr-digital-solutions/mcp-media-transcription",
+  "license": "MIT",
+  "keywords": ["transcription", "youtube", "podcast", "whisper", "subtitles", "diarization"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Media Transcription",
+        "shortDescription": "Full transcripts of YouTube, podcasts and local media, processed on your machine",
+        "longDescription": "Transcribes complete videos, playlists, channels, podcast feeds and local audio or video files. Uses published captions when they exist and local Whisper models when they don't, with timestamps, speaker labels, full-text search, local translation and exports to Markdown, TXT, JSON, SRT and VTT. No accounts or paid APIs.",
+        "developerName": "LTR Digital Solutions",
+        "category": "Productivity",
+        "capabilities": ["Read", "Write"],
+        "websiteURL": "https://github.com/ltr-digital-solutions/mcp-media-transcription",
+        "defaultPrompt": [
+          "Transcribe this YouTube video in full: ",
+          "Transcribe the last 5 episodes of this podcast feed: ",
+          "Transcribe this recording with speaker labels and export it as SRT: "
+        ],
+        "brandColor": "#1F6FEB"
+      }
+    }
+  }
+}

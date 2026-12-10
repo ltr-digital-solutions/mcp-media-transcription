@@ -1,0 +1,15 @@
+{
+  "name": "ltr-digital-solutions",
+  "description": "MCP servers and plugins by LTR Digital Solutions",
+  "owner": {
+    "name": "LTR Digital Solutions",
+    "url": "https://github.com/ltr-digital-solutions"
+  },
+  "plugins": [
+    {
+      "name": "media-transcription",
+      "source": "./",
+      "description": "Complete, local transcriptions of YouTube videos, podcasts and local media"
+    }
+  ]
+}
