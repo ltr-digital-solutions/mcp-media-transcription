@@ -1,13 +1,71 @@
-.venv/
+# Python
 __pycache__/
 *.py[cod]
+*.egg-info/
+.eggs/
+
+# Virtual environments (uv.lock and .python-version are tracked on purpose)
+.venv/
+venv/
+
+# Tooling caches
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.hypothesis/
+.tox/
+.nox/
+
+# Coverage
 .coverage
+.coverage.*
+coverage.xml
 htmlcov/
-dist/
+
+# Build artifacts (wheel, sdist, Claude Desktop bundle)
 build/
-*.egg-info/
+dist/
 *.mcpb
+
+# Secrets and local configuration
 .env
+.env.*
+!.env.example
+config.toml
+
+# Server data when MMT_HOME points inside the repository
+/data/
+/.mmt/
+library.db
+library.db-*
+*.log
+
+# Media, downloads and models: tests generate their own audio,
+# nothing of this kind is ever committed
+*.mp3
+*.m4a
+*.aac
+*.ogg
+*.opus
+*.flac
+*.wav
+*.webm
+*.mp4
+*.mkv
+*.mov
+*.part
+*.ytdl
+*.onnx
+*.bin
+*.tar.bz2
+
+# Editors
+.idea/
+.vscode/
+*.swp
+*~
+
+# Operating systems
+.DS_Store
+Thumbs.db
+desktop.ini
