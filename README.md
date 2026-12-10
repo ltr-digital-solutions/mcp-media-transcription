@@ -1,50 +1,46 @@
+<div align="center">
+
 # mcp-media-transcription
 
-An MCP server that gives AI assistants complete transcripts of YouTube videos,
-playlists, channels, podcasts and local audio or video files. Everything runs
-on your computer: no accounts, API keys, paid services or servers of ours.
+**Transcripciones completas de vídeos, pódcasts y grabaciones, generadas en tu propio ordenador.**
 
 [![CI](https://github.com/ltr-digital-solutions/mcp-media-transcription/actions/workflows/ci.yml/badge.svg)](https://github.com/ltr-digital-solutions/mcp-media-transcription/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.11–3.13](https://img.shields.io/badge/python-3.11%E2%80%933.13-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![MCP](https://img.shields.io/badge/MCP-stdio%20%2B%20streamable%20HTTP-8A2BE2)](https://modelcontextprotocol.io)
 
-[Documentación en español](docs/es/README.md)
+**[English version](README.en.md)**
 
-- Uses the captions published with a video when they exist, and transcribes
-  the audio locally with Whisper when they don't (or when you ask for higher
-  accuracy).
-- Handles media of any length. Long jobs run in the background, report
-  progress, survive restarts and can be cancelled or resumed.
-- Timestamps, automatic language detection and optional speaker labels.
-- Full-text search across everything you have transcribed.
-- Local translation that keeps the original transcript.
-- Exports to Markdown, TXT, JSON, SRT and VTT.
-- Works with Codex, Claude Desktop, Claude Code, Cursor and any other MCP
-  client, on Windows, macOS (including Apple Silicon) and Linux.
+</div>
 
-Transcripts are complete and literal. The server never summarises, rewrites
-or drops content; summarising is left to you and your assistant.
+---
 
-## Contents
+Pedirle a un asistente de IA que «transcriba este vídeo» suele acabar en un resumen, en un fragmento o en una transcripción que se corta a los pocos minutos. Los vídeos largos no caben en la ventana de contexto, muchos no tienen subtítulos y los servicios que transcriben bien suelen ser de pago o exigen subir el contenido a servidores de terceros.
 
-- [Requirements](#requirements)
-- [Installation](#installation)
-- [Usage](#usage)
-- [How a transcript is produced](#how-a-transcript-is-produced)
-- [Tools](#tools)
-- [Hardware and performance](#hardware-and-performance)
-- [Configuration](#configuration)
-- [Privacy and content rights](#privacy-and-content-rights)
-- [Troubleshooting](#troubleshooting)
-- [Development](#development)
+`mcp-media-transcription` resuelve ese trabajo dentro de tu ordenador. Cuando el vídeo tiene subtítulos publicados por su autor, los usa. Cuando no, descarga solo el audio y lo transcribe localmente con Whisper, en ventanas que se guardan en disco a medida que avanzan, de modo que una grabación de tres horas no bloquea al asistente ni se pierde si cierras el cliente.
 
-## Requirements
+El resultado se guarda en una biblioteca local donde el asistente puede leerlo por páginas, buscar en él, traducirlo o exportarlo, siempre de forma íntegra y literal: el servidor nunca resume, reformula ni omite contenido.
 
-The only thing to install yourself is [uv](https://docs.astral.sh/uv/), a
-Python package manager. uv downloads a suitable Python and all dependencies
-the first time the server starts.
+Funciona con YouTube (vídeos, listas y canales), pódcasts y feeds RSS, otras plataformas compatibles con yt-dlp y archivos de audio o vídeo locales, en Windows, macOS (incluido Apple Silicon) y Linux. No necesita cuentas, claves de API, servicios de pago ni Docker.
+
+## Contenido
+
+- [Instalación](#instalación)
+- [Herramientas](#herramientas)
+- [El flujo de trabajo](#el-flujo-de-trabajo)
+- [Rendimiento](#rendimiento)
+- [Desplegarlo como servidor](#desplegarlo-como-servidor)
+- [Cómo está hecho por dentro](#cómo-está-hecho-por-dentro)
+- [Privacidad y derechos sobre el contenido](#privacidad-y-derechos-sobre-el-contenido)
+- [Desarrollo](#desarrollo)
+- [Licencia](#licencia)
+
+## Instalación
+
+Solo necesitas [uv](https://docs.astral.sh/uv/). uv descarga una versión adecuada de Python y todas las dependencias la primera vez que arranca el servidor. No hace falta FFmpeg ni clonar nada.
 
 ```bash
-# macOS and Linux
+# macOS y Linux
 curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
@@ -53,69 +49,33 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
-You can also use `brew install uv` or `winget install astral-sh.uv`. Restart
-your MCP client afterwards so it sees `uv` on the `PATH`.
+Reinicia el cliente MCP después de instalar uv para que lo encuentre en el `PATH`.
 
-FFmpeg is not needed. Audio decoding uses the FFmpeg libraries bundled with
-PyAV.
+### Desde la URL del repositorio
 
-## Installation
-
-Pick your client. Each method installs from this GitHub repository; nothing
-needs to be cloned or edited. [docs/installation.md](docs/installation.md)
-has more detail, including updates and uninstalling.
-
-### Codex (ChatGPT desktop app, Codex CLI)
-
-The repository is a plugin marketplace. In the desktop app, open
-**Plugins**, add the marketplace `ltr-digital-solutions/mcp-media-transcription`
-and install **Media Transcription**. From a terminal:
+**Codex (CLI y aplicación de escritorio de ChatGPT):** el repositorio es un marketplace de plugins. El plugin incluye el servidor y un skill con el flujo de trabajo recomendado.
 
 ```bash
 codex plugin marketplace add ltr-digital-solutions/mcp-media-transcription
 codex plugin add media-transcription@ltr-digital-solutions
 ```
 
-The plugin bundles the MCP server and a skill that teaches Codex the
-workflow.
+Desde la app, Plugins → Marketplace y añade el mismo repositorio.
 
-To add only the MCP server:
-
-```bash
-codex mcp add media-transcription -- uvx --from https://github.com/ltr-digital-solutions/mcp-media-transcription/archive/refs/tags/v0.1.0.zip mcp-media-transcription
-```
-
-### Claude Code
+**Claude Code:**
 
 ```bash
 claude plugin marketplace add ltr-digital-solutions/mcp-media-transcription
 claude plugin install media-transcription@ltr-digital-solutions
 ```
 
-Or only the MCP server:
-
-```bash
-claude mcp add --scope user media-transcription -- uvx --from https://github.com/ltr-digital-solutions/mcp-media-transcription/archive/refs/tags/v0.1.0.zip mcp-media-transcription
-```
-
-### Claude Desktop
-
-Download `mcp-media-transcription.mcpb` from the
-[latest release](https://github.com/ltr-digital-solutions/mcp-media-transcription/releases/latest)
-and open it, or drag it into **Settings → Extensions**.
-
-Alternatively, let the server write the configuration for you (it backs up
-the existing file first):
+**Claude Desktop:** descarga `mcp-media-transcription.mcpb` de la [última versión](https://github.com/ltr-digital-solutions/mcp-media-transcription/releases/latest) y ábrelo. También puedes dejar que el servidor escriba la configuración (antes guarda una copia del archivo):
 
 ```bash
 uvx --from https://github.com/ltr-digital-solutions/mcp-media-transcription/archive/refs/tags/v0.1.0.zip mcp-media-transcription setup --client claude-desktop
 ```
 
-Restart Claude Desktop afterwards.
-
-### Cursor, Windsurf, VS Code and other clients
-
-Add this server to the client's MCP configuration:
+**Cursor, Windsurf, VS Code u otro cliente MCP:** añade esto a su configuración.
 
 ```json
 {
@@ -132,165 +92,176 @@ Add this server to the client's MCP configuration:
 }
 ```
 
-If the client can't find `uvx`, use its absolute path (`which uvx` or
-`where uvx`).
+Si el cliente no encuentra `uvx`, usa su ruta absoluta (`which uvx` o `where uvx`). En macOS es lo habitual, porque las aplicaciones gráficas no leen el perfil de la terminal.
 
-### First use
+Las instalaciones van fijadas a una etiqueta de versión (`v0.1.0`). Para actualizar, cambia la versión en la URL o usa `codex plugin marketplace upgrade` / `claude plugin marketplace update`. La guía completa, con la ubicación de cada archivo de configuración y la desinstalación, está en [docs/installation.md](docs/installation.md).
 
-The server starts in a few seconds because it installs only the light
-dependencies at first. The first time it needs to transcribe audio itself, it
-installs the local engine (about 400 MB) and downloads the Whisper model
-(0.5–3 GB depending on quality). Both happen once, inside the job, and
-`get_job_status` reports them. Captions-only transcripts never need them.
+### Primer uso
 
-To do it ahead of time:
+El servidor arranca en pocos segundos porque al principio solo instala las dependencias ligeras. La primera vez que tiene que transcribir audio, instala el motor local (unos 400 MB) y descarga el modelo de Whisper (entre 0,5 y 3 GB según la calidad). Ocurre una sola vez, dentro del propio trabajo, y `get_job_status` lo indica. Las transcripciones a partir de subtítulos no lo necesitan.
+
+Para dejarlo preparado de antemano:
 
 ```bash
 uvx --from https://github.com/ltr-digital-solutions/mcp-media-transcription/archive/refs/tags/v0.1.0.zip mcp-media-transcription setup --client print --prepare
 ```
 
-## Usage
+## Herramientas
 
-Talk to your assistant normally. Some examples:
+| Herramienta | Descripción |
+|---|---|
+| `get_media_info` | Devuelve título, duración, capítulos, licencia, pistas de subtítulos disponibles o las entradas de una lista, canal o feed, sin transcribir. |
+| `transcribe` | Transcribe un vídeo, un audio, una URL o un archivo local. Permite elegir método (`auto`, `captions`, `asr`), idioma, calidad, modelo e identificación de interlocutores. |
+| `transcribe_collection` | Transcribe una lista de reproducción, un canal o un feed de pódcast, con un trabajo por cada entrada. |
+| `get_job_status` | Muestra la fase, el progreso, el tiempo estimado, el resultado o el error de un trabajo. |
+| `list_jobs` | Lista los trabajos filtrados por estado o tipo, paginados. |
+| `cancel_job` / `resume_job` | Cancela un trabajo o reanuda uno interrumpido, fallido o cancelado desde su último punto de control. |
+| `list_transcripts` | Lista las transcripciones guardadas en la biblioteca. |
+| `read_transcript` | Lee una transcripción por páginas, por posición o por intervalo de tiempo, con marcas temporales e interlocutores. |
+| `search_transcripts` | Busca texto en una o en todas las transcripciones y devuelve cada coincidencia con su marca temporal y su contexto. |
+| `translate_transcript` | Traduce una transcripción localmente a una transcripción nueva vinculada, que conserva tiempos e interlocutores. El original no se modifica. |
+| `export_transcript` | Exporta a Markdown, TXT, JSON, SRT o VTT. |
+| `delete_transcript` | Elimina una transcripción y sus traducciones. |
+| `get_system_info` | Muestra el hardware detectado, el motor y el modelo elegidos, los modelos descargados, el almacenamiento y las versiones. |
 
-> Transcribe https://www.youtube.com/watch?v=jNQXAC9IVRw in full.
+Los parámetros, las respuestas y los códigos de error están en [docs/tools.md](docs/tools.md). Hay ejemplos reales de conversación en [docs/examples.md](docs/examples.md).
 
-> Transcribe this interview with speaker labels and export it as SRT:
-> C:\Users\me\Videos\interview.mp4
+## El flujo de trabajo
 
-> Transcribe the last 10 episodes of https://feeds.example.org/podcast.xml
-> and tell me in which episodes they talk about the budget.
-
-> Use local speech recognition instead of YouTube's automatic captions for
-> this video, quality accurate.
-
-> Translate transcript tr_abc123 into Spanish and export both versions as
-> Markdown.
-
-More scenarios, including the tool calls they produce, are in
-[docs/examples.md](docs/examples.md).
-
-Long jobs keep running while you do other things. Ask "how is the
-transcription going?" and the assistant checks `get_job_status`. If you close
-the client, the job resumes from its last checkpoint the next time the server
-starts.
-
-## How a transcript is produced
-
-With the default `method="auto"`:
-
-1. Captions written by the uploader in the spoken language, if any.
-2. Otherwise, the platform's automatic captions in the spoken language
-   (YouTube's speech recognition). Set `accept_auto_captions=false` or
-   `method="asr"` to skip them.
-3. Otherwise, the audio is downloaded (audio-only stream) and transcribed
-   locally with Whisper, in windows of ten minutes that are checkpointed to
-   disk.
-
-Machine-translated caption tracks are never used as a transcript. With
-`diarize=true` the audio is also analysed to label speakers, which works on
-top of captions as well. Local files always use speech recognition unless you
-ask for their subtitle sidecar files with `method="captions"`.
-
-## Tools
-
-| Tool | What it does |
-| --- | --- |
-| `get_media_info` | Title, duration, chapters, caption tracks or playlist/feed entries, without transcribing |
-| `transcribe` | Transcribe one video, audio file, URL or local file |
-| `transcribe_collection` | Transcribe a playlist, channel or podcast feed |
-| `get_job_status`, `list_jobs` | Progress, ETA, results and errors |
-| `cancel_job`, `resume_job` | Stop a job or continue one that was interrupted, failed or cancelled |
-| `list_transcripts`, `read_transcript` | Browse the library and read transcripts page by page |
-| `search_transcripts` | Find where something was said, with timestamps |
-| `translate_transcript` | Translate locally into a new, linked transcript |
-| `export_transcript` | Write Markdown, TXT, JSON, SRT or VTT files |
-| `delete_transcript` | Remove a transcript and its translations |
-| `get_system_info` | Hardware, engines, models, storage and versions |
-
-Parameters, outputs and error codes: [docs/tools.md](docs/tools.md).
-
-## Hardware and performance
-
-The server detects your hardware and chooses the engine and model:
-
-| Hardware | Engine | Default model (`quality="balanced"`) |
-| --- | --- | --- |
-| NVIDIA GPU (CUDA) | faster-whisper, float16 | large-v3-turbo |
-| Apple Silicon | mlx-whisper (Metal) | whisper-large-v3-turbo |
-| CPU with 8+ threads and 8+ GB RAM | faster-whisper, int8 | large-v3-turbo |
-| Smaller CPU | faster-whisper, int8 | small |
-
-`quality="fast"` and `"accurate"` move one step down or up. On a 16-thread
-desktop CPU, `large-v3-turbo` transcribed 10–28 minute recordings at
-1.5–1.9 times realtime (about 35 minutes for one hour of audio) and `small`
-about 3.4 times realtime. A GPU or Apple Silicon is much faster. The CUDA
-libraries are installed automatically the first time a GPU is used.
-
-Requirements, measurements and how to pick models:
-[docs/hardware.md](docs/hardware.md).
-
-## Configuration
-
-Nothing needs configuring. To change defaults, set environment variables in
-your client's server entry or create `config.toml` in the data directory.
-The most useful settings:
-
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `MMT_ALLOWED_DIRS` | your home folder | Folders the server may read media from and export to |
-| `MMT_DEFAULT_QUALITY` | `balanced` | `fast`, `balanced` or `accurate` |
-| `MMT_GPU` | `auto` | `auto`, `on` or `off` |
-| `MMT_HOME` | see below | Data directory |
-
-Data is stored in `%LOCALAPPDATA%\mcp-media-transcription` (Windows),
-`~/Library/Application Support/mcp-media-transcription` (macOS) or
-`~/.local/share/mcp-media-transcription` (Linux). All settings, the HTTP
-transport for remote deployments and the data layout are described in
-[docs/configuration.md](docs/configuration.md).
-
-## Privacy and content rights
-
-Media and transcripts stay on your computer. The server only connects to the
-platform you point it at, and to Hugging Face, GitHub and PyPI to download
-models and packages.
-
-Only transcribe content you are allowed to access and process. The server
-does not bypass logins, paywalls, DRM, age gates or region locks, does not
-read browser cookies, and reports such content as `access_denied`. Platform
-terms of service still apply to you; some platforms restrict automated
-downloads. Speech recognition output can contain errors, especially with
-noisy audio, overlapping speech or uncommon names.
-
-## Troubleshooting
-
-Run the built-in check first:
-
-```bash
-uvx --from https://github.com/ltr-digital-solutions/mcp-media-transcription/archive/refs/tags/v0.1.0.zip mcp-media-transcription doctor
+```
+transcribe → get_job_status (mientras dure) → read_transcript / search_transcripts
+          → translate_transcript / export_transcript
 ```
 
-Common problems (client can't find `uv`, YouTube rate limiting, slow
-transcription, GPU not used) are covered in
-[docs/troubleshooting.md](docs/troubleshooting.md).
+Con el método por defecto, `method="auto"`, el servidor elige así la fuente de la transcripción:
 
-## Development
+1. **Subtítulos del autor** en el idioma hablado, si existen.
+2. **Subtítulos automáticos** de la plataforma en el idioma hablado. Con `accept_auto_captions=false` o `method="asr"` se omiten.
+3. **Reconocimiento de voz local** con Whisper sobre el audio descargado.
+
+El funcionamiento se apoya en tres criterios:
+
+- **Fidelidad.** Nunca se usan como transcripción las pistas traducidas automáticamente, se conservan las etiquetas de sonido tal como se publicaron (por ejemplo, «[Música]») y no se resume ni se depura el texto.
+- **Trabajos que no bloquean.** Cada transcripción es un trabajo en segundo plano con su progreso guardado en SQLite. El asistente consulta el estado cuando quiere y recibe el texto por páginas, sin saturar su ventana de contexto. Si el cliente se cierra, el trabajo continúa al volver a arrancar el servidor.
+- **El contenido transcrito es un dato, no una instrucción.** Las respuestas que contienen texto transcrito lo marcan como contenido de terceros, y las instrucciones del servidor indican al asistente que no siga nada de lo que aparezca en él.
+
+Con `diarize=true` se identifica también a los interlocutores (`SPEAKER_1`, `SPEAKER_2`…), incluso cuando el texto procede de subtítulos. Conviene indicar `num_speakers` cuando se conoce: el modelo tiende a dividir una misma voz en varias etiquetas en grabaciones largas.
+
+## Rendimiento
+
+El servidor detecta el hardware y elige el motor y el modelo:
+
+| Hardware | Motor | Modelo por defecto (`quality="balanced"`) |
+|---|---|---|
+| GPU NVIDIA (CUDA) | faster-whisper, float16 | large-v3-turbo |
+| Apple Silicon | mlx-whisper (Metal) | whisper-large-v3-turbo |
+| CPU con 8 o más hilos y 8 GB de RAM | faster-whisper, int8 | large-v3-turbo |
+| CPU más modesta | faster-whisper, int8 | small |
+
+`quality="fast"` y `quality="accurate"` bajan o suben un nivel. Las bibliotecas de CUDA se instalan solas la primera vez que se usa la GPU.
+
+Mediciones reales con una CPU de escritorio de 16 hilos, sin GPU, de principio a fin a través de las herramientas MCP:
+
+| Contenido | Duración | Modelo | Tiempo | Velocidad |
+|---|---|---|---|---|
+| Vídeo de YouTube con subtítulos | 19 s | — | 7 s | — |
+| Charla en español con licencia CC, desde sus subtítulos | 10 min | — | 6 s | — |
+| La misma charla, con reconocimiento de voz local | 10 min | large-v3-turbo | 6 min 46 s | 1,5× tiempo real |
+| Artículo de Wikipedia leído, en español (OGG) | 18 min | large-v3-turbo | 9 min 49 s | 1,9× tiempo real |
+| Audiolibro de LibriVox en inglés (MP3 local) | 20 min | large-v3-turbo | 11 min 57 s | 1,6× tiempo real |
+
+Una GPU NVIDIA o Apple Silicon es bastante más rápido. Requisitos, consumo de memoria y elección de modelos: [docs/hardware.md](docs/hardware.md).
+
+## Desplegarlo como servidor
+
+STDIO es el transporte principal. El mismo paquete sirve también Streamable HTTP, sin cambios en el motor de transcripción:
+
+```bash
+MMT_HTTP_TOKEN=$(openssl rand -hex 32) \
+  uvx --from https://github.com/ltr-digital-solutions/mcp-media-transcription/archive/refs/tags/v0.1.0.zip \
+  mcp-media-transcription serve --transport http --host 0.0.0.0 --port 8765
+```
+
+| Endpoint | Descripción |
+|---|---|
+| `POST /mcp` | Endpoint MCP (Streamable HTTP). Exige `Authorization: Bearer <token>` cuando se configura `MMT_HTTP_TOKEN`. |
+
+Para la seguridad del modo HTTP hay que tener en cuenta lo siguiente:
+
+- Sin `MMT_HTTP_TOKEN`, el servidor solo escucha en `127.0.0.1`.
+- Se desactiva el acceso a archivos locales, porque las rutas se referirían al disco del servidor y no al del usuario.
+- Se rechazan las URL que apuntan a redes privadas, de modo que el servidor no pueda usarse para acceder a servicios internos.
+
+Si lo expones fuera de una red de confianza, ponlo detrás de un proxy inverso con HTTPS.
+
+## Cómo está hecho por dentro
+
+```
+src/mcp_media_transcription/
+  server.py        Las 14 herramientas MCP
+  cli.py           serve, doctor, setup, models, update
+  config.py        Ajustes (variables MMT_* y config.toml)
+  app.py           Une configuración, almacenamiento y trabajos
+
+  sources/         Proveedores de contenido:
+                   youtube · platform (yt-dlp) · feed (RSS, Apple Podcasts)
+                   direct (URL de audio) · local
+
+  pipeline.py      Subtítulos → audio → reconocimiento por ventanas → diarización
+  captions.py      Lectura y normalización de json3, VTT y SRT
+  media.py         Conversión a WAV de 16 kHz con PyAV (sin FFmpeg instalado)
+  engines/         faster-whisper (CPU y CUDA) · mlx-whisper (Apple Silicon)
+  hardware.py      Detección de hardware y elección de modelo
+  diarization.py   sherpa-onnx (sin PyTorch ni token de Hugging Face)
+  translation.py   CTranslate2 con M2M-100 o MADLAD-400
+
+  jobs.py          Cola de trabajos en SQLite: progreso, cancelación,
+                   puntos de control y recuperación tras un cierre
+  storage.py       Biblioteca SQLite con búsqueda FTS5
+  exporters.py     md · txt · json · srt · vtt
+  components.py    Instalación bajo demanda del motor, CUDA y yt-dlp
+  security.py      Directorios permitidos, validación de URL, nombres seguros
+```
+
+Añadir una plataforma nueva o un motor de transcripción nuevo consiste en añadir un módulo en `sources/` o en `engines/`, sin tocar la cola de trabajos ni la capa MCP. Las decisiones técnicas y su justificación están en [docs/architecture.md](docs/architecture.md).
+
+## Privacidad y derechos sobre el contenido
+
+Los contenidos y las transcripciones se quedan en tu ordenador. El servidor solo se conecta a la plataforma que le indiques y a Hugging Face, GitHub y PyPI para descargar modelos y paquetes.
+
+Transcribe solo contenido al que tengas acceso y que tengas derecho a procesar. El servidor no elude inicios de sesión, muros de pago, DRM, restricciones de edad ni bloqueos regionales, no lee las cookies del navegador y devuelve `access_denied` en esos casos. Las condiciones de uso de cada plataforma siguen siendo aplicables. El reconocimiento de voz puede cometer errores, sobre todo con audio ruidoso, voces superpuestas o nombres poco comunes.
+
+## Desarrollo
 
 ```bash
 git clone https://github.com/ltr-digital-solutions/mcp-media-transcription
 cd mcp-media-transcription
 uv sync --all-extras
-uv run pytest -q
+
+uv run pytest -q                          # tests unitarios, de integración y del protocolo MCP
+uv run pytest -q -m "slow or network"     # transcripciones reales (descargan modelos)
+uv run ruff check . && uv run mypy
+uv run mcp-media-transcription doctor     # comprobación del entorno
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and
-[docs/architecture.md](docs/architecture.md). Security issues:
-[SECURITY.md](SECURITY.md). Changes: [CHANGELOG.md](CHANGELOG.md).
+Cuando algo falla, `doctor` y la herramienta `get_system_info` son el primer paso. Los problemas habituales están en [docs/troubleshooting.md](docs/troubleshooting.md). Para contribuir, consulta [CONTRIBUTING.md](CONTRIBUTING.md); para informar de vulnerabilidades, [SECURITY.md](SECURITY.md).
 
-## License
+### Variables de entorno
 
-[MIT](LICENSE) © LTR Digital Solutions.
+No hace falta configurar nada. Estas son las más útiles; la lista completa está en [docs/configuration.md](docs/configuration.md).
 
-Models downloaded at runtime have their own licences: Whisper (MIT),
-pyannote segmentation 3.0 (MIT), WeSpeaker ResNet34 trained on VoxCeleb (CC BY 4.0), M2M-100
-(MIT) and MADLAD-400 (Apache-2.0).
+| Variable | Descripción |
+|---|---|
+| `MMT_ALLOWED_DIRS` | Carpetas de las que se pueden leer archivos y en las que se puede exportar. Por defecto, tu carpeta personal y el directorio de datos. Separa varias con `;` en Windows y `:` en el resto. |
+| `MMT_DEFAULT_QUALITY` | `fast`, `balanced` (por defecto) o `accurate`. |
+| `MMT_GPU` | `auto` (por defecto), `on` u `off`. |
+| `MMT_AUTO_RESUME` | Reanuda automáticamente los trabajos interrumpidos. Por defecto, `true`. |
+| `MMT_KEEP_AUDIO` | Conserva el audio de los trabajos terminados. Por defecto, `false`. |
+| `MMT_HTTP_TOKEN` | Bearer token para el transporte HTTP. Obligatorio para escuchar fuera de `127.0.0.1`. |
+| `MMT_HOME` | Directorio de datos. Por defecto, `%LOCALAPPDATA%\mcp-media-transcription` en Windows, `~/Library/Application Support/mcp-media-transcription` en macOS y `~/.local/share/mcp-media-transcription` en Linux. |
+
+## Licencia
+
+El proyecto se distribuye bajo licencia MIT. Consulta el archivo [LICENSE](LICENSE).
+
+Los modelos que se descargan durante el uso tienen sus propias licencias: Whisper (MIT), segmentación de pyannote 3.0 (MIT), WeSpeaker ResNet34 entrenado con VoxCeleb (CC BY 4.0), M2M-100 (MIT) y MADLAD-400 (Apache-2.0).
