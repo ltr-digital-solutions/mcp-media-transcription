@@ -2,7 +2,7 @@
 name = "mcp-media-transcription"
 version = "0.1.0"
 description = "Local-first MCP server for complete transcriptions of YouTube videos, playlists, podcasts and local media, with diarization, timestamps, translation and exports."
-readme = "README.md"
+readme = "README.en.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "LTR Digital Solutions" }]

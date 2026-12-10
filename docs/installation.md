@@ -3,7 +3,7 @@
 Every method below installs the server from this GitHub repository and runs
 it locally over STDIO. The only prerequisite is
 [uv](https://docs.astral.sh/uv/getting-started/installation/); see the
-[README](../README.md#requirements) for the one-line installers.
+[README](../README.en.md#installation) for the one-line installers.
 
 Throughout this page, `<pkg>` stands for the release archive:
 
